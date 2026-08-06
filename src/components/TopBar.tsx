@@ -47,7 +47,7 @@ export function TopBar({
         </button>
         <button
           type="button"
-          className="btn"
+          className="btn btn-compare"
           disabled={!photo}
           onPointerDown={onCompareDown}
           onPointerUp={onCompareUp}

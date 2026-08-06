@@ -5,6 +5,12 @@ body {
   overflow-x: clip;
 }
 
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 body {
   margin: 0;
   background: var(--color-paper);
@@ -63,6 +69,9 @@ img, canvas {
 /* ---------- top bar ---------- */
 
 .topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
   display: flex;
   align-items: center;
   gap: var(--space-4);
@@ -737,23 +746,24 @@ input[type="range"]::-moz-range-thumb {
 /* ---------- responsive ---------- */
 
 @media (max-width: 900px) {
+  /* Simple document flow — no constrained grid, no overlap. */
   .app {
-    grid-template-rows: var(--topbar-h) minmax(0, 1fr) auto;
+    display: block;
+    height: auto;
   }
 
   .bench {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr) auto;
-    overflow-y: auto;
+    display: block;
+    overflow: visible;
   }
 
   .stage {
-    min-height: 52dvh;
+    min-height: 46dvh;
     padding: var(--space-4);
   }
 
   .stage-canvas {
-    max-height: 46dvh;
+    max-height: 44dvh;
   }
 
   .rail {
@@ -762,7 +772,21 @@ input[type="range"]::-moz-range-thumb {
     overflow: visible;
   }
 
+  /* The film dial stays reachable while the rail scrolls. */
+  .dial {
+    position: sticky;
+    bottom: 0;
+    z-index: 10;
+  }
+
   .topbar-file {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  /* Split view covers the compare use-case on small screens. */
+  .btn-compare {
     display: none;
   }
 }
