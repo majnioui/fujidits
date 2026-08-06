@@ -1,0 +1,50 @@
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R5 V4
+ * macrostructure: Workbench · genre: atmospheric · theme: custom-darkroom
+ *   paper oklch(15%) dark band · accent oklch(60% 0.2 27) record-light red
+ *   display: Archivo Variable (roman) · labels/data: IBM Plex Mono
+ * nav: none (app chrome) · footer: none (tool surface)
+ * enrichment: none — the live graded canvas is the artifact */
+
+:root {
+  /* paper — dark band */
+  --color-paper: oklch(15% 0.008 250);
+  --color-paper-2: oklch(18.5% 0.01 250);
+  --color-paper-3: oklch(23% 0.012 250);
+  --color-matte: oklch(12% 0.006 250);
+
+  /* ink — warm off-whites */
+  --color-ink: oklch(93% 0.008 90);
+  --color-ink-2: oklch(66% 0.01 90);
+  --color-ink-3: oklch(46% 0.01 90);
+
+  /* accent — record-light red */
+  --color-accent: oklch(60% 0.2 27);
+  --color-accent-deep: oklch(48% 0.17 27);
+  --color-accent-ink: oklch(97% 0.01 90);
+
+  /* lines */
+  --color-line: oklch(100% 0 0 / 0.09);
+  --color-line-strong: oklch(100% 0 0 / 0.18);
+
+  /* type */
+  --font-display: "Archivo Variable", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  /* space — 4pt scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+
+  /* motion */
+  --dur-fast: 120ms;
+  --dur-med: 240ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --rail-w: 300px;
+  --dial-h: 128px;
+  --topbar-h: 52px;
+}
