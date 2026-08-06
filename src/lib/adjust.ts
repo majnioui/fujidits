@@ -42,7 +42,3 @@ export function mergeAdjustments(base: GradeParams, a: Adjustments): GradeParams
     fxBlue: a.fxBlue === 0 ? 0 : a.fxBlue === 1 ? 0.5 : 1,
   };
 }
-
-export function isDefaultAdjustments(a: Adjustments): boolean {
-  return JSON.stringify(a) === JSON.stringify(DEFAULT_ADJUSTMENTS);
-}

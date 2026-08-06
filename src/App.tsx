@@ -24,6 +24,12 @@ const FULL: CropRect = { x: 0, y: 0, w: 1, h: 1 };
 // A shared recipe link boots the app straight into that look.
 const initialRecipe = decodeRecipe(window.location.hash);
 
+const defaultRecipeEncoded = encodeRecipe({
+  simId: DEFAULT_SIM_ID,
+  strength: 1,
+  adj: DEFAULT_ADJUSTMENTS,
+});
+
 export default function App() {
   const [photo, setPhoto] = useState<Photo | null>(null);
   const [simId, setSimId] = useState(initialRecipe?.simId ?? DEFAULT_SIM_ID);
@@ -42,6 +48,8 @@ export default function App() {
   const [hot, setHot] = useState(false);
   const [copied, setCopied] = useState(false);
   const [thumbs, setThumbs] = useState<Record<string, string>>({});
+  // Feeds the dial thumbnails before the user imports a frame. Never shown on stage.
+  const [thumbSource, setThumbSource] = useState<Photo | null>(null);
 
   const inputRef = useRef<HTMLInputElement>(null);
   const exportRef = useRef<{ engine: GradeEngine; canvas: HTMLCanvasElement } | null>(null);
@@ -65,13 +73,30 @@ export default function App() {
     }
   }
 
-  // Demo mode: /?demo loads the bundled test frame (also handy for a first run).
+  // On boot, use the bundled example frame only to populate the film dial —
+  // the stage keeps the dropzone until the user imports their own frame.
+  // ?demo loads the synthetic test card onto the stage instead (dev helper).
   useEffect(() => {
-    if (!new URLSearchParams(window.location.search).has("demo")) return;
-    fetch("/demo.png")
-      .then((r) => r.blob())
-      .then((b) => loadFile(new File([b], "demo-frame.png", { type: "image/png" })))
-      .catch(() => setError("Demo frame missing — run scripts/make-demo.mjs."));
+    if (new URLSearchParams(window.location.search).has("demo")) {
+      fetch("/demo.png")
+        .then((r) => {
+          if (!r.ok) throw new Error("missing");
+          return r.blob();
+        })
+        .then((b) => loadFile(new File([b], "demo-frame.png", { type: b.type })))
+        .catch(() => {});
+      return;
+    }
+    fetch("/example.jpg")
+      .then((r) => {
+        if (!r.ok) throw new Error("missing");
+        return r.blob();
+      })
+      .then((b) => loadPhoto(new File([b], "example.jpg", { type: b.type })))
+      .then((p) => setThumbSource(p))
+      .catch(() => {
+        /* no bundled frame — dial shows placeholder tiles */
+      });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -100,31 +125,40 @@ export default function App() {
     };
   }, []);
 
-  // Keep the URL hash in sync so the current look is always shareable.
+  // Keep the URL hash in sync so the current look is always shareable —
+  // but only once it diverges from the defaults; a default look gets a clean URL.
   useEffect(() => {
-    window.history.replaceState(null, "", `#r=${encodeRecipe({ simId, strength, adj })}`);
+    const encoded = encodeRecipe({ simId, strength, adj });
+    if (encoded === defaultRecipeEncoded) {
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    } else {
+      window.history.replaceState(null, "", `#r=${encoded}`);
+    }
   }, [simId, strength, adj]);
 
-  // Render a small contact sheet — one thumbnail per sim — whenever a new frame loads.
+  // Render a small contact sheet — one thumbnail per sim — from the current
+  // frame, or the bundled example until one is imported.
   useEffect(() => {
-    if (!photo) {
+    const source = photo ?? thumbSource;
+    if (!source) {
       setThumbs({});
       return;
     }
+    const thumbSeed = (source.width * 31 + source.height) % 997;
     const canvas = document.createElement("canvas");
     const engine = new GradeEngine(canvas);
-    engine.setImage(photo.bitmap);
-    const fit = fitLongEdge(photo.width, photo.height, 216);
+    engine.setImage(source.bitmap);
+    const fit = fitLongEdge(source.width, source.height, 216);
     canvas.width = fit.w;
     canvas.height = fit.h;
     const next: Record<string, string> = {};
     for (const s of FILM_SIMS) {
-      engine.render(s.params, { crop: null, strength: 1, seed, split: 0 });
+      engine.render(s.params, { crop: null, strength: 1, seed: thumbSeed, split: 0 });
       next[s.id] = canvas.toDataURL("image/jpeg", 0.72);
     }
     engine.dispose();
     setThumbs(next);
-  }, [photo, seed]);
+  }, [photo, thumbSource]);
 
   function enterCrop(): void {
     if (!photo) return;
