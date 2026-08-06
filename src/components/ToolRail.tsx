@@ -1,4 +1,5 @@
 import type { FilmSim } from "../lib/filmsims";
+import type { Adjustments } from "../lib/adjust";
 
 const ASPECTS: { label: string; value: number | null }[] = [
   { label: "FREE", value: null },
@@ -16,10 +17,80 @@ const SIZES: { label: string; value: number }[] = [
   { label: "1080", value: 1080 },
 ];
 
+function SliderRow({
+  label,
+  min,
+  max,
+  value,
+  disabled,
+  onChange,
+}: {
+  label: string;
+  min: number;
+  max: number;
+  value: number;
+  disabled?: boolean;
+  onChange: (v: number) => void;
+}) {
+  return (
+    <div className="slider-row">
+      <span className="mono slider-label">{label}</span>
+      <input
+        type="range"
+        min={min}
+        max={max}
+        value={value}
+        disabled={disabled}
+        aria-label={label}
+        onChange={(e) => onChange(Number(e.target.value))}
+      />
+      <output>{min < 0 && value > 0 ? `+${value}` : value}</output>
+    </div>
+  );
+}
+
+function Segmented({
+  label,
+  options,
+  selected,
+  disabled,
+  onChange,
+}: {
+  label: string;
+  options: string[];
+  selected: number;
+  disabled?: boolean;
+  onChange: (i: number) => void;
+}) {
+  return (
+    <div className="seg-row">
+      <span className="mono slider-label">{label}</span>
+      <div className="segmented" role="group" aria-label={label}>
+        {options.map((opt, i) => (
+          <button
+            key={opt}
+            type="button"
+            className={selected === i ? "is-on" : ""}
+            disabled={disabled}
+            onClick={() => onChange(i)}
+          >
+            {opt}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 interface ToolRailProps {
   sim: FilmSim;
   strength: number;
   onStrength: (v: number) => void;
+  adj: Adjustments;
+  onAdj: (patch: Partial<Adjustments>) => void;
+  copied: boolean;
+  onCopyRecipe: () => void;
+  onResetRecipe: () => void;
   hasPhoto: boolean;
   hasCrop: boolean;
   mode: "idle" | "crop";
@@ -41,6 +112,11 @@ export function ToolRail({
   sim,
   strength,
   onStrength,
+  adj,
+  onAdj,
+  copied,
+  onCopyRecipe,
+  onResetRecipe,
   hasPhoto,
   hasCrop,
   mode,
@@ -67,9 +143,7 @@ export function ToolRail({
         <h2 className="sim-name">{sim.name}</h2>
         <p className="sim-desc">{sim.description}</p>
         <div className="slider-row">
-          <span className="mono" style={{ color: "var(--color-ink-3)" }}>
-            INT
-          </span>
+          <span className="mono slider-label">INT</span>
           <input
             type="range"
             min={0}
@@ -81,6 +155,79 @@ export function ToolRail({
           />
           <output>{Math.round(strength * 100)}</output>
         </div>
+      </section>
+
+      <section className="rail-section">
+        <div className="rail-heading mono">
+          <span>Recipe</span>
+          <button type="button" className="link-btn mono" onClick={onResetRecipe}>
+            Reset
+          </button>
+        </div>
+        <Segmented
+          label="GRAIN"
+          options={["OFF", "WEAK", "STRONG"]}
+          selected={adj.grain}
+          disabled={!hasPhoto}
+          onChange={(i) => onAdj({ grain: i as 0 | 1 | 2 })}
+        />
+        <Segmented
+          label="SIZE"
+          options={["SMALL", "LARGE"]}
+          selected={adj.grainSize}
+          disabled={!hasPhoto || adj.grain === 0}
+          onChange={(i) => onAdj({ grainSize: i as 0 | 1 })}
+        />
+        <SliderRow
+          label="COLOR"
+          min={-4}
+          max={4}
+          value={adj.color}
+          disabled={!hasPhoto}
+          onChange={(v) => onAdj({ color: v })}
+        />
+        <SliderRow
+          label="TONE H"
+          min={-2}
+          max={4}
+          value={adj.toneHighlight}
+          disabled={!hasPhoto}
+          onChange={(v) => onAdj({ toneHighlight: v })}
+        />
+        <SliderRow
+          label="TONE S"
+          min={-2}
+          max={4}
+          value={adj.toneShadow}
+          disabled={!hasPhoto}
+          onChange={(v) => onAdj({ toneShadow: v })}
+        />
+        <SliderRow
+          label="WB R·B"
+          min={-9}
+          max={9}
+          value={adj.wbRB}
+          disabled={!hasPhoto}
+          onChange={(v) => onAdj({ wbRB: v })}
+        />
+        <SliderRow
+          label="WB M·G"
+          min={-9}
+          max={9}
+          value={adj.wbMG}
+          disabled={!hasPhoto}
+          onChange={(v) => onAdj({ wbMG: v })}
+        />
+        <Segmented
+          label="FX BLUE"
+          options={["OFF", "WEAK", "STRONG"]}
+          selected={adj.fxBlue}
+          disabled={!hasPhoto}
+          onChange={(i) => onAdj({ fxBlue: i as 0 | 1 | 2 })}
+        />
+        <button type="button" className="btn" onClick={onCopyRecipe}>
+          {copied ? "Copied to clipboard" : "Copy recipe link"}
+        </button>
       </section>
 
       <section className="rail-section">

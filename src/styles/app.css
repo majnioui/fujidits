@@ -288,6 +288,43 @@ img, canvas {
 
 /* slider */
 
+.slider-label {
+  color: var(--color-ink-3);
+  min-width: 8ch;
+  white-space: nowrap;
+  flex: none;
+}
+
+.seg-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.seg-row .segmented {
+  flex: 1;
+}
+
+.seg-row .segmented button[disabled] {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.link-btn {
+  color: var(--color-ink-3);
+  letter-spacing: 0.14em;
+  transition: color var(--dur-fast);
+}
+
+.link-btn:hover {
+  color: var(--color-accent);
+}
+
+.btn-lit {
+  color: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
 .slider-row {
   display: flex;
   align-items: center;
@@ -522,6 +559,71 @@ input[type="range"]::-moz-range-thumb {
 .crop-handle[data-corner="ne"] { top: -7px; right: -7px; cursor: nesw-resize; }
 .crop-handle[data-corner="sw"] { bottom: -7px; left: -7px; cursor: nesw-resize; }
 .crop-handle[data-corner="se"] { bottom: -7px; right: -7px; cursor: nwse-resize; }
+
+/* ---------- split view ---------- */
+
+.split-overlay {
+  position: absolute;
+  inset: 0;
+  cursor: ew-resize;
+  touch-action: none;
+}
+
+.split-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--color-accent);
+  pointer-events: none;
+}
+
+.split-grip {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 26px;
+  height: 26px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: var(--color-paper);
+  border: 2px solid var(--color-accent);
+}
+
+.split-grip::before,
+.split-grip::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  border-top: 1.5px solid var(--color-accent);
+  border-left: 1.5px solid var(--color-accent);
+}
+
+.split-grip::before {
+  left: 5px;
+  transform: translateY(-50%) rotate(-45deg);
+}
+
+.split-grip::after {
+  right: 5px;
+  transform: translateY(-50%) rotate(135deg);
+}
+
+.split-tag {
+  position: absolute;
+  top: 10px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  color: var(--color-ink);
+  background: oklch(12% 0.006 250 / 0.75);
+  padding: 3px 7px;
+  border-radius: 2px;
+  pointer-events: none;
+}
 
 /* ---------- responsive ---------- */
 

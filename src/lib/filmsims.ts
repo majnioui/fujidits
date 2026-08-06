@@ -16,7 +16,9 @@ export interface GradeParams {
   monochrome: number; // 0 or 1
   monoTint: Vec3; // multiplies the luma for mono sims
   grain: number; // 0..1
+  grainScale: number; // noise frequency — lower = larger clumps
   vignette: number; // 0..1
+  fxBlue: number; // Color Chrome FX Blue 0..1
 }
 
 export interface FilmSim {
@@ -46,7 +48,9 @@ function base(): GradeParams {
     monochrome: 0,
     monoTint: [1, 1, 1],
     grain: 0,
+    grainScale: 0.71,
     vignette: 0,
+    fxBlue: 0,
   };
 }
 
@@ -98,20 +102,28 @@ export const FILM_SIMS: FilmSim[] = [
     grain: 0.16,
     vignette: 0.08,
   }),
-  sim("pro-neg-hi", "05", "Pro Neg. Hi", "PNH", "Portrait negative with a touch of bite.", {
+  sim("reala-ace", "05", "Reala Ace", "REAL", "Faithful color with a harder edge. The newest film in the pack.", {
+    contrast: 0.24,
+    saturation: 0.98,
+    vibrance: 0.03,
+    blackPoint: 0.008,
+    temperature: -0.01,
+    grain: 0.06,
+  }),
+  sim("pro-neg-hi", "06", "Pro Neg. Hi", "PNH", "Portrait negative with a touch of bite.", {
     contrast: 0.26,
     saturation: 0.95,
     blackPoint: 0.008,
     temperature: -0.015,
     grain: 0.08,
   }),
-  sim("pro-neg-std", "06", "Pro Neg. Std", "PNS", "Flat, neutral, studio-soft. A clean negative.", {
+  sim("pro-neg-std", "07", "Pro Neg. Std", "PNS", "Flat, neutral, studio-soft. A clean negative.", {
     contrast: 0.1,
     saturation: 0.9,
     temperature: -0.01,
     grain: 0.07,
   }),
-  sim("classic-neg", "07", "Classic Neg.", "CNEG", "Superia snapshot color. Hard light, warm skin, crushed blacks.", {
+  sim("classic-neg", "08", "Classic Neg.", "CNEG", "Superia snapshot color. Hard light, warm skin, crushed blacks.", {
     contrast: 0.5,
     saturation: 0.78,
     blackPoint: 0.02,
@@ -122,7 +134,7 @@ export const FILM_SIMS: FilmSim[] = [
     grain: 0.2,
     vignette: 0.1,
   }),
-  sim("nostalgic-neg", "08", "Nostalgic Neg.", "NNEG", "Amber highlights and lifted blacks. 1970s haze.", {
+  sim("nostalgic-neg", "09", "Nostalgic Neg.", "NNEG", "Amber highlights and lifted blacks. 1970s haze.", {
     contrast: 0.02,
     saturation: 0.88,
     blackPoint: -0.02,
@@ -131,26 +143,26 @@ export const FILM_SIMS: FilmSim[] = [
     highlightTint: [0.05, 0.03, -0.02],
     grain: 0.18,
   }),
-  sim("acros", "09", "Acros", "ACRO", "Black and white with rich blacks and silver grain.", {
+  sim("acros", "10", "Acros", "ACRO", "Black and white with rich blacks and silver grain.", {
     monochrome: 1,
     monoTint: [1.0, 0.99, 0.97],
     contrast: 0.38,
     blackPoint: 0.015,
     grain: 0.25,
   }),
-  sim("monochrome", "10", "Monochrome", "MONO", "Straight black and white. No drama, no apology.", {
+  sim("monochrome", "11", "Monochrome", "MONO", "Straight black and white. No drama, no apology.", {
     monochrome: 1,
     monoTint: [1, 1, 1],
     contrast: 0.15,
     grain: 0.1,
   }),
-  sim("sepia", "11", "Sepia", "SEPI", "Warm archive brown. A print left in the sun.", {
+  sim("sepia", "12", "Sepia", "SEPI", "Warm archive brown. A print left in the sun.", {
     monochrome: 1,
     monoTint: [1.05, 0.93, 0.72],
     contrast: 0.12,
     grain: 0.12,
   }),
-  sim("eterna", "12", "Eterna", "CINE", "Cinema negative. Low contrast, held-back color.", {
+  sim("eterna", "13", "Eterna", "CINE", "Cinema negative. Low contrast, held-back color.", {
     contrast: -0.22,
     saturation: 0.62,
     blackPoint: -0.025,
@@ -158,7 +170,7 @@ export const FILM_SIMS: FilmSim[] = [
     shadowTint: [0, 0.01, 0.02],
     grain: 0.12,
   }),
-  sim("eterna-bb", "13", "Eterna Bleach Bypass", "BBYP", "Silver left in the emulsion. Desaturated grit.", {
+  sim("eterna-bb", "14", "Eterna Bleach Bypass", "BBYP", "Silver left in the emulsion. Desaturated grit.", {
     contrast: 0.5,
     saturation: 0.32,
     blackPoint: 0.02,

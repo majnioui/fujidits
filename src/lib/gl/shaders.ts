@@ -33,7 +33,10 @@ uniform mat3 u_channelMix;
 uniform float u_monochrome;
 uniform vec3 u_monoTint;
 uniform float u_grain;
+uniform float u_grainScale;   /* noise frequency — lower = larger clumps */
 uniform float u_vignette;
+uniform float u_fxBlue;       /* Color Chrome FX Blue 0..1 */
+uniform float u_split;        /* split-view divider x (0 = off) */
 uniform vec2 u_resolution;
 uniform float u_seed;
 
@@ -78,6 +81,10 @@ void main() {
   /* saturation */
   c = mix(vec3(luma(c)), c, u_saturation);
 
+  /* Color Chrome FX Blue — deepens blue-dominant regions, skipped by mono sims */
+  float blueMask = smoothstep(0.02, 0.45, c.b - max(c.r, c.g)) * (1.0 - u_monochrome);
+  c *= 1.0 - blueMask * u_fxBlue * 0.16;
+
   /* monochrome conversions (Acros / Monochrome / Sepia) */
   vec3 mono = vec3(luma(c)) * u_monoTint;
   c = mix(c, mono, u_monochrome);
@@ -92,9 +99,12 @@ void main() {
   c = mix(src, c, u_strength);
 
   /* grain — denser in shadows, like silver halide */
-  float n = fract(sin(dot(gl_FragCoord.xy * 0.71 + u_seed, vec2(12.9898, 78.233))) * 43758.5453);
+  float n = fract(sin(dot(gl_FragCoord.xy * u_grainScale + u_seed, vec2(12.9898, 78.233))) * 43758.5453);
   float gm = 1.0 - luma(c) * 0.6;
   c += (n - 0.5) * u_grain * u_strength * 0.35 * gm;
+
+  /* split view — left of the divider shows the untouched frame */
+  c = v_uv.x < u_split ? src : c;
 
   gl_FragColor = vec4(clamp(c, 0.0, 1.0), 1.0);
 }

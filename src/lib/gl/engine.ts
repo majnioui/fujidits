@@ -8,6 +8,7 @@ export interface RenderOptions {
   crop: CropUV;
   strength: number; // 0..1, 0 shows the original frame
   seed: number; // grain seed, stable per photo
+  split: number; // split-view divider x in UV space, 0 = off
 }
 
 function compile(gl: WebGLRenderingContext, type: number, src: string): WebGLShader {
@@ -123,7 +124,10 @@ export class GradeEngine {
     gl.uniform1f(this.u("u_monochrome"), p.monochrome);
     gl.uniform3fv(this.u("u_monoTint"), p.monoTint);
     gl.uniform1f(this.u("u_grain"), p.grain);
+    gl.uniform1f(this.u("u_grainScale"), p.grainScale);
     gl.uniform1f(this.u("u_vignette"), p.vignette);
+    gl.uniform1f(this.u("u_fxBlue"), p.fxBlue);
+    gl.uniform1f(this.u("u_split"), opts.split);
     gl.uniform2f(this.u("u_resolution"), this.canvas.width, this.canvas.height);
     gl.uniform1f(this.u("u_seed"), opts.seed);
 

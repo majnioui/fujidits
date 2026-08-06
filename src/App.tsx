@@ -1,11 +1,14 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { TopBar } from "./components/TopBar";
 import { Stage } from "./components/Stage";
 import { ToolRail } from "./components/ToolRail";
 import { FilmDial } from "./components/FilmDial";
-import { centeredCrop, isFullFrame } from "./components/CropOverlay";
-import type { CropRect } from "./components/CropOverlay";
+import { centeredCrop, isFullFrame } from "./lib/crop";
+import type { CropRect } from "./lib/crop";
 import { DEFAULT_SIM_ID, FILM_SIMS, getSim } from "./lib/filmsims";
+import { DEFAULT_ADJUSTMENTS, mergeAdjustments } from "./lib/adjust";
+import type { Adjustments } from "./lib/adjust";
+import { decodeRecipe, encodeRecipe } from "./lib/recipe";
 import { GradeEngine } from "./lib/gl/engine";
 import {
   croppedSize,
@@ -18,26 +21,33 @@ import type { Photo } from "./lib/image";
 
 const FULL: CropRect = { x: 0, y: 0, w: 1, h: 1 };
 
+// A shared recipe link boots the app straight into that look.
+const initialRecipe = decodeRecipe(window.location.hash);
+
 export default function App() {
   const [photo, setPhoto] = useState<Photo | null>(null);
-  const [simId, setSimId] = useState(DEFAULT_SIM_ID);
-  const [strength, setStrength] = useState(1);
+  const [simId, setSimId] = useState(initialRecipe?.simId ?? DEFAULT_SIM_ID);
+  const [strength, setStrength] = useState(initialRecipe?.strength ?? 1);
+  const [adj, setAdj] = useState<Adjustments>(initialRecipe?.adj ?? DEFAULT_ADJUSTMENTS);
   const [crop, setCrop] = useState<CropRect | null>(null);
   const [draft, setDraft] = useState<CropRect | null>(null);
   const [mode, setMode] = useState<"idle" | "crop">("idle");
   const [aspect, setAspect] = useState<number | null>(null);
   const [compare, setCompare] = useState(false);
+  const [split, setSplit] = useState<number | null>(null);
   const [longEdge, setLongEdge] = useState(0);
   const [format, setFormat] = useState<"jpeg" | "png">("jpeg");
   const [exporting, setExporting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [hot, setHot] = useState(false);
+  const [copied, setCopied] = useState(false);
   const [thumbs, setThumbs] = useState<Record<string, string>>({});
 
   const inputRef = useRef<HTMLInputElement>(null);
   const exportRef = useRef<{ engine: GradeEngine; canvas: HTMLCanvasElement } | null>(null);
 
   const sim = getSim(simId);
+  const grade = useMemo(() => mergeAdjustments(sim.params, adj), [sim, adj]);
   const seed = photo ? (photo.width * 31 + photo.height) % 997 : 1;
 
   async function loadFile(file: File): Promise<void> {
@@ -54,6 +64,16 @@ export default function App() {
       setError("Not a readable image — try JPEG, PNG or WebP.");
     }
   }
+
+  // Demo mode: /?demo loads the bundled test frame (also handy for a first run).
+  useEffect(() => {
+    if (!new URLSearchParams(window.location.search).has("demo")) return;
+    fetch("/demo.png")
+      .then((r) => r.blob())
+      .then((b) => loadFile(new File([b], "demo-frame.png", { type: "image/png" })))
+      .catch(() => setError("Demo frame missing — run scripts/make-demo.mjs."));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Drag a frame anywhere onto the window.
   useEffect(() => {
@@ -80,15 +100,10 @@ export default function App() {
     };
   }, []);
 
-  // Demo mode: /?demo loads the bundled test frame (also handy for a first run).
+  // Keep the URL hash in sync so the current look is always shareable.
   useEffect(() => {
-    if (!new URLSearchParams(window.location.search).has("demo")) return;
-    fetch("/demo.png")
-      .then((r) => r.blob())
-      .then((b) => loadFile(new File([b], "demo-frame.png", { type: "image/png" })))
-      .catch(() => setError("Demo frame missing — run scripts/make-demo.mjs."));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    window.history.replaceState(null, "", `#r=${encodeRecipe({ simId, strength, adj })}`);
+  }, [simId, strength, adj]);
 
   // Render a small contact sheet — one thumbnail per sim — whenever a new frame loads.
   useEffect(() => {
@@ -104,7 +119,7 @@ export default function App() {
     canvas.height = fit.h;
     const next: Record<string, string> = {};
     for (const s of FILM_SIMS) {
-      engine.render(s.params, { crop: null, strength: 1, seed });
+      engine.render(s.params, { crop: null, strength: 1, seed, split: 0 });
       next[s.id] = canvas.toDataURL("image/jpeg", 0.72);
     }
     engine.dispose();
@@ -136,6 +151,30 @@ export default function App() {
     setAspect(null);
   }
 
+  function patchAdj(patch: Partial<Adjustments>): void {
+    setAdj((a) => ({ ...a, ...patch }));
+  }
+
+  function resetRecipe(): void {
+    setAdj({ ...DEFAULT_ADJUSTMENTS });
+  }
+
+  async function copyRecipe(): Promise<void> {
+    const url = `${window.location.origin}${window.location.pathname}#r=${encodeRecipe({ simId, strength, adj })}`;
+    try {
+      await navigator.clipboard.writeText(url);
+    } catch {
+      const ta = document.createElement("textarea");
+      ta.value = url;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      ta.remove();
+    }
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 1800);
+  }
+
   const cropped = photo ? croppedSize(photo.width, photo.height, crop) : null;
   const outSize = cropped ? fitLongEdge(cropped.w, cropped.h, longEdge) : null;
   const exportLabel = outSize ? `${outSize.w} × ${outSize.h}` : "—";
@@ -157,7 +196,7 @@ export default function App() {
       );
       canvas.width = size.w;
       canvas.height = size.h;
-      engine.render(sim.params, { crop: cropToUV(crop), strength, seed });
+      engine.render(grade, { crop: cropToUV(crop), strength, seed, split: 0 });
       const blob = await new Promise<Blob | null>((resolve) =>
         canvas.toBlob(resolve, `image/${format}`, 0.92),
       );
@@ -175,30 +214,39 @@ export default function App() {
       <TopBar
         photo={photo}
         compare={compare}
+        splitOn={split !== null}
         onCompareDown={() => setCompare(true)}
         onCompareUp={() => setCompare(false)}
+        onToggleSplit={() => setSplit((s) => (s === null ? 0.5 : null))}
         onNew={() => inputRef.current?.click()}
       />
       <div className="bench">
         <Stage
           photo={photo}
-          sim={sim}
+          grade={grade}
           strength={strength}
           crop={crop}
           draft={draft}
           mode={mode}
           aspect={aspect}
           compare={compare}
+          split={split}
           seed={seed}
           error={error}
           hot={hot}
           onDraftChange={setDraft}
+          onSplitChange={setSplit}
           onBrowse={() => inputRef.current?.click()}
         />
         <ToolRail
           sim={sim}
           strength={strength}
           onStrength={setStrength}
+          adj={adj}
+          onAdj={patchAdj}
+          copied={copied}
+          onCopyRecipe={() => void copyRecipe()}
+          onResetRecipe={resetRecipe}
           hasPhoto={!!photo}
           hasCrop={!!crop}
           mode={mode}

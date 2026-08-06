@@ -3,12 +3,22 @@ import type { Photo } from "../lib/image";
 interface TopBarProps {
   photo: Photo | null;
   compare: boolean;
+  splitOn: boolean;
   onCompareDown: () => void;
   onCompareUp: () => void;
+  onToggleSplit: () => void;
   onNew: () => void;
 }
 
-export function TopBar({ photo, compare, onCompareDown, onCompareUp, onNew }: TopBarProps) {
+export function TopBar({
+  photo,
+  compare,
+  splitOn,
+  onCompareDown,
+  onCompareUp,
+  onToggleSplit,
+  onNew,
+}: TopBarProps) {
   return (
     <header className="topbar">
       <div className="wordmark">
@@ -26,6 +36,15 @@ export function TopBar({ photo, compare, onCompareDown, onCompareUp, onNew }: To
             New frame
           </button>
         )}
+        <button
+          type="button"
+          className={`btn${splitOn ? " btn-lit" : ""}`}
+          disabled={!photo}
+          aria-pressed={splitOn}
+          onClick={onToggleSplit}
+        >
+          Split view
+        </button>
         <button
           type="button"
           className="btn"

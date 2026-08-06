@@ -1,32 +1,31 @@
-# React + TypeScript + Vite
+# FUJIDITS
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Fujifilm film simulations in the browser. Drop a frame, pick a film, export — every grade runs on your device in WebGL. Nothing is uploaded.
 
-Currently, two official plugins are available:
+## Develop
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```sh
+npm install   # or: bun install
+bun run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Open http://localhost:5173 — append `?demo` to load a bundled test frame.
+
+## Build
+
+```sh
+bun run build   # typecheck + bundle to dist/
+bun run lint    # oxlint
+```
+
+## What's inside
+
+- **14 film simulations** — Provia, Velvia, Astia, Classic Chrome, Reala Ace, Pro Neg. Hi/Std, Classic Neg., Nostalgic Neg., Acros, Monochrome, Sepia, Eterna, Eterna Bleach Bypass
+- **Recipe adjusters** (Fuji Q-menu style) — grain Off/Weak/Strong + size, Color ±4, Highlight/Shadow tone, WB shift R·B / M·G, Color Chrome FX Blue
+- **Shareable recipes** — the current look lives in the URL hash (`#r=…`), copy it from the Recipe section
+- **Compare** — hold-to-compare or draggable split view
+- **Crop** (free / 3:2 / 4:3 / 1:1 / 16:9), **resize** on export, JPEG or PNG
+
+## How it works
+
+Each simulation is a parametric grade (tone curve, channel mix, split tone, grain, vignette) defined in `src/lib/filmsims.ts` and applied by a single GLSL fragment shader (`src/lib/gl/`). User adjustments are merged on top in `src/lib/adjust.ts`. Preview, dial thumbnails and export all share the same render path, so what you see is what you get.
