@@ -803,3 +803,81 @@ input[type="range"]::-moz-range-thumb {
     transition: none;
   }
 }
+
+/* ---------- mobile touch targets ---------- */
+
+@media (max-width: 900px) {
+  /* Larger slider thumb for finger-friendly dragging */
+  input[type="range"]::-webkit-slider-thumb {
+    width: 20px;
+    height: 20px;
+    margin-top: -9px;
+  }
+
+  input[type="range"]::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+  }
+
+  input[type="range"] {
+    height: 36px; /* bigger invisible hit zone */
+  }
+
+  /* Preset / output size buttons need more padding */
+  .preset {
+    padding: 10px 14px;
+    font-size: 11px;
+  }
+
+  /* Give link-style buttons (Reset, etc.) a tappable area */
+  .link-btn {
+    padding: 8px 4px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  /* Full-width buttons in the rail for easier reach */
+  .rail-section .btn {
+    width: 100%;
+    justify-content: center;
+    padding: 12px 14px;
+  }
+
+  /* Topbar: shrink button text slightly so they fit on ~360px screens */
+  .topbar .btn {
+    padding: 8px 10px;
+    font-size: 9px;
+    width: auto;
+  }
+
+  /* Segmented buttons: taller for finger taps */
+  .segmented button {
+    padding: 10px 0;
+  }
+}
+
+@media (max-width: 480px) {
+  /* Stack topbar: logo on the left, actions flush right */
+  .topbar {
+    gap: var(--space-2);
+    padding: 0 var(--space-3);
+  }
+
+  .topbar .btn {
+    padding: 8px 8px;
+    font-size: 8px;
+    letter-spacing: 0.1em;
+  }
+
+  /* Film dial thumbnails slightly smaller on tiny screens */
+  .dial-item {
+    width: 92px;
+  }
+
+  .dial-thumb,
+  .dial-thumb-ph {
+    width: 92px;
+    height: 58px;
+  }
+}
