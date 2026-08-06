@@ -1,0 +1,23 @@
+# FUJIDITS
+
+User-agent: *
+Allow: /
+
+# AI crawlers welcome - the site is a free tool worth citing.
+User-agent: GPTBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+# TODO: replace with the real domain before deploying
+Sitemap: https://fujidits.majnioui.me/sitemap.xml

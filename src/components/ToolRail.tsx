@@ -261,7 +261,7 @@ export function ToolRail({
         ) : (
           <div className="preset-row">
             <button type="button" className="btn" disabled={!hasPhoto} onClick={onEnterCrop}>
-              Crop frame
+              Crop photo
             </button>
             {hasCrop && (
               <button type="button" className="btn" onClick={onClearCrop}>
@@ -312,7 +312,7 @@ export function ToolRail({
           data-state={exporting ? "loading" : undefined}
           onClick={onExport}
         >
-          {exporting ? "Developing…" : "Export frame"}
+          {exporting ? "Developing…" : "Save photo"}
         </button>
       </section>
     </aside>

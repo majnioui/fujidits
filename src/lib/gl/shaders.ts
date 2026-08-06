@@ -4,7 +4,7 @@ varying vec2 v_uv;
 
 void main() {
   /* Textures upload unflipped (row 0 = image top), so flip V here instead of
-     relying on UNPACK_FLIP_Y_WEBGL — it is ignored for ImageBitmap in some browsers. */
+     relying on UNPACK_FLIP_Y_WEBGL - it is ignored for ImageBitmap in some browsers. */
   v_uv = vec2(a_pos.x * 0.5 + 0.5, 0.5 - a_pos.y * 0.5);
   gl_Position = vec4(a_pos, 0.0, 1.0);
 }
@@ -33,7 +33,7 @@ uniform mat3 u_channelMix;
 uniform float u_monochrome;
 uniform vec3 u_monoTint;
 uniform float u_grain;
-uniform float u_grainScale;   /* noise frequency — lower = larger clumps */
+uniform float u_grainScale;   /* noise frequency - lower = larger clumps */
 uniform float u_vignette;
 uniform float u_fxBlue;       /* Color Chrome FX Blue 0..1 */
 uniform float u_split;        /* split-view divider x (0 = off) */
@@ -62,7 +62,7 @@ void main() {
   /* black / white point */
   c = clamp((c - u_black) / max(u_white - u_black, 0.001), 0.0, 1.0);
 
-  /* contrast — filmic S-curve, negative values flatten toward mid */
+  /* contrast - filmic S-curve, negative values flatten toward mid */
   vec3 s = c * c * (3.0 - 2.0 * c);
   c = mix(c, s, clamp(u_contrast, 0.0, 1.0));
   c = mix(c, vec3(0.5), clamp(-u_contrast, 0.0, 1.0) * 0.45);
@@ -72,7 +72,7 @@ void main() {
   c += u_shadowTint * (1.0 - smoothstep(0.0, 0.45, l));
   c += u_highlightTint * smoothstep(0.55, 1.0, l);
 
-  /* vibrance — protects already-saturated channels */
+  /* vibrance - protects already-saturated channels */
   float lv = luma(c);
   vec3 dv = c - lv;
   float curSat = clamp(length(dv) * 2.2, 0.0, 1.0);
@@ -81,7 +81,7 @@ void main() {
   /* saturation */
   c = mix(vec3(luma(c)), c, u_saturation);
 
-  /* Color Chrome FX Blue — deepens blue-dominant regions, skipped by mono sims */
+  /* Color Chrome FX Blue - deepens blue-dominant regions, skipped by mono sims */
   float blueMask = smoothstep(0.02, 0.45, c.b - max(c.r, c.g)) * (1.0 - u_monochrome);
   c *= 1.0 - blueMask * u_fxBlue * 0.16;
 
@@ -98,12 +98,12 @@ void main() {
   /* blend with original */
   c = mix(src, c, u_strength);
 
-  /* grain — denser in shadows, like silver halide */
+  /* grain - denser in shadows, like silver halide */
   float n = fract(sin(dot(gl_FragCoord.xy * u_grainScale + u_seed, vec2(12.9898, 78.233))) * 43758.5453);
   float gm = 1.0 - luma(c) * 0.6;
   c += (n - 0.5) * u_grain * u_strength * 0.35 * gm;
 
-  /* split view — left of the divider shows the untouched frame */
+  /* split view - left of the divider shows the untouched frame */
   c = v_uv.x < u_split ? src : c;
 
   gl_FragColor = vec4(clamp(c, 0.0, 1.0), 1.0);

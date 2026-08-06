@@ -3,6 +3,7 @@ import { TopBar } from "./components/TopBar";
 import { Stage } from "./components/Stage";
 import { ToolRail } from "./components/ToolRail";
 import { FilmDial } from "./components/FilmDial";
+import { About } from "./components/About";
 import { centeredCrop, isFullFrame } from "./lib/crop";
 import type { CropRect } from "./lib/crop";
 import { DEFAULT_SIM_ID, FILM_SIMS, getSim } from "./lib/filmsims";
@@ -69,11 +70,11 @@ export default function App() {
       setAspect(null);
       setCompare(false);
     } catch {
-      setError("Not a readable image — try JPEG, PNG or WebP.");
+      setError("Not a readable image - try JPEG, PNG or WebP.");
     }
   }
 
-  // On boot, use the bundled example frame only to populate the film dial —
+  // On boot, use the bundled example frame only to populate the film dial -
   // the stage keeps the dropzone until the user imports their own frame.
   // ?demo loads the synthetic test card onto the stage instead (dev helper).
   useEffect(() => {
@@ -83,7 +84,7 @@ export default function App() {
           if (!r.ok) throw new Error("missing");
           return r.blob();
         })
-        .then((b) => loadFile(new File([b], "demo-frame.png", { type: b.type })))
+        .then((b) => loadFile(new File([b], "demo-photo.png", { type: b.type })))
         .catch(() => {});
       return;
     }
@@ -95,7 +96,7 @@ export default function App() {
       .then((b) => loadPhoto(new File([b], "example.jpg", { type: b.type })))
       .then((p) => setThumbSource(p))
       .catch(() => {
-        /* no bundled frame — dial shows placeholder tiles */
+        /* no bundled frame - dial shows placeholder tiles */
       });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -125,7 +126,7 @@ export default function App() {
     };
   }, []);
 
-  // Keep the URL hash in sync so the current look is always shareable —
+  // Keep the URL hash in sync so the current look is always shareable -
   // but only once it diverges from the defaults; a default look gets a clean URL.
   useEffect(() => {
     const encoded = encodeRecipe({ simId, strength, adj });
@@ -136,7 +137,7 @@ export default function App() {
     }
   }, [simId, strength, adj]);
 
-  // Render a small contact sheet — one thumbnail per sim — from the current
+  // Render a small contact sheet - one thumbnail per sim - from the current
   // frame, or the bundled example until one is imported.
   useEffect(() => {
     const source = photo ?? thumbSource;
@@ -211,7 +212,7 @@ export default function App() {
 
   const cropped = photo ? croppedSize(photo.width, photo.height, crop) : null;
   const outSize = cropped ? fitLongEdge(cropped.w, cropped.h, longEdge) : null;
-  const exportLabel = outSize ? `${outSize.w} × ${outSize.h}` : "—";
+  const exportLabel = outSize ? `${outSize.w} × ${outSize.h}` : "-";
 
   async function handleExport(): Promise<void> {
     if (!photo || exporting) return;
@@ -244,8 +245,9 @@ export default function App() {
   }
 
   return (
-    <div className="app">
-      <TopBar
+    <>
+      <div className="app" role="main">
+        <TopBar
         photo={photo}
         compare={compare}
         splitOn={split !== null}
@@ -310,6 +312,8 @@ export default function App() {
           e.target.value = "";
         }}
       />
-    </div>
+      </div>
+      <About />
+    </>
   );
 }

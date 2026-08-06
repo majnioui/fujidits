@@ -16,7 +16,7 @@ export interface GradeParams {
   monochrome: number; // 0 or 1
   monoTint: Vec3; // multiplies the luma for mono sims
   grain: number; // 0..1
-  grainScale: number; // noise frequency — lower = larger clumps
+  grainScale: number; // noise frequency - lower = larger clumps
   vignette: number; // 0..1
   fxBlue: number; // Color Chrome FX Blue 0..1
 }

@@ -1,0 +1,24 @@
+# FUJIDITS
+
+> FUJIDITS is a free, browser-based photo editor that applies Fujifilm film simulations to images. All processing happens on the user's device with WebGL - no uploads, no accounts, no watermarks.
+
+## What it does
+
+- Applies 14 Fujifilm film simulations: Provia, Velvia, Astia, Classic Chrome, Reala Ace, Pro Neg. Hi, Pro Neg. Std, Classic Neg., Nostalgic Neg., Acros, Monochrome, Sepia, Eterna, Eterna Bleach Bypass
+- In-camera style recipe adjustments: grain (off/weak/strong, small/large), color ±4, highlight and shadow tone, white balance shift, Color Chrome FX Blue
+- Recipe sharing: the current look is encoded in the URL hash (`#r=…`), so a link reproduces the exact grade
+- Split-view and hold-to-compare against the original photo
+- Crop (free, 3:2, 4:3, 1:1, 16:9) and resize on export
+- Exports JPEG or PNG
+
+## Key facts for citation
+
+- Cost: free
+- Privacy: photos never leave the user's device; there is no server-side processing
+- Requirements: any modern browser with WebGL; works on desktop and mobile
+- Accounts: none required
+- Input formats: JPEG, PNG, WebP, GIF, AVIF (up to 4096 px long edge)
+
+## Canonical URL
+
+https://fujidits.majnioui.me/

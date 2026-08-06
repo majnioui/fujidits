@@ -114,7 +114,7 @@ export function Stage({
         >
           <p className="mono dropzone-hint">DARKROOM · IN CAMERA ONLY</p>
           <h1 className="dropzone-title">
-            Drop a frame.
+            Drop a photo.
             <br />
             Pick a <em>film</em>.
           </h1>
@@ -133,7 +133,7 @@ export function Stage({
   return (
     <div className="stage">
       <div className="canvas-box">
-        <canvas ref={canvasRef} className="stage-canvas" aria-label="Graded frame preview" />
+        <canvas ref={canvasRef} className="stage-canvas" aria-label="Graded photo preview" />
         {mode === "crop" && draft && (
           <CropOverlay
             draft={draft}

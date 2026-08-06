@@ -1,4 +1,4 @@
-/* FUJIDITS — darkroom workbench layout */
+/* FUJIDITS - darkroom workbench layout */
 
 html,
 body {
@@ -623,6 +623,115 @@ input[type="range"]::-moz-range-thumb {
   padding: 3px 7px;
   border-radius: 2px;
   pointer-events: none;
+}
+
+/* ---------- about / seo content (below the fold) ---------- */
+
+.about {
+  border-top: 1px solid var(--color-line);
+  background: var(--color-paper-2);
+  padding: var(--space-7) var(--space-5);
+}
+
+.about-section {
+  max-width: 720px;
+  margin: 0 auto var(--space-7);
+}
+
+.about-kicker {
+  color: var(--color-accent);
+  margin-bottom: var(--space-3);
+}
+
+.about-title {
+  font-size: clamp(24px, 3vw, 34px);
+  font-weight: 640;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  margin-bottom: var(--space-4);
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.about-copy {
+  color: var(--color-ink-2);
+  max-width: 62ch;
+}
+
+.glossary {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4) var(--space-6);
+}
+
+.glossary-item {
+  display: flex;
+  gap: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-line);
+}
+
+.glossary-idx {
+  color: var(--color-ink-3);
+  flex: none;
+  padding-top: 3px;
+}
+
+.glossary-name {
+  font-size: 15px;
+  font-weight: 620;
+  margin-bottom: 2px;
+}
+
+.glossary-desc {
+  color: var(--color-ink-2);
+  font-size: 13px;
+}
+
+.faq {
+  margin: 0;
+}
+
+.faq-item {
+  padding: var(--space-4) 0;
+  border-top: 1px solid var(--color-line);
+}
+
+.faq-q {
+  font-weight: 620;
+  margin-bottom: var(--space-2);
+}
+
+.faq-a {
+  margin: 0;
+  color: var(--color-ink-2);
+  max-width: 62ch;
+}
+
+.footer {
+  max-width: 720px;
+  margin: 0 auto;
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--color-line);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  color: var(--color-ink-3);
+}
+
+.footer-fine {
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: none;
+}
+
+@media (max-width: 640px) {
+  .glossary {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* ---------- responsive ---------- */

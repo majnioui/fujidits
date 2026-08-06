@@ -5,11 +5,87 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#17181d" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="robots" content="index, follow" />
+
+    <!-- TODO: replace https://fujidits.majnioui.me with the real domain before deploying -->
+    <link rel="canonical" href="https://fujidits.majnioui.me/" />
+
+    <title>Fujifilm Film Simulations Online - FUJIDITS</title>
     <meta
       name="description"
-      content="FUJIDITS — Fujifilm film simulations in your browser. Drop a frame, pick a film, export. Nothing leaves your device."
+      content="Apply Fujifilm film simulations - Classic Chrome, Classic Neg., Acros, Velvia and 10 more - to your photos online. Free, no sign-up, no upload: every grade runs in your browser."
     />
-    <title>FUJIDITS — Fujifilm film simulations</title>
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="FUJIDITS" />
+    <meta property="og:title" content="FUJIDITS - Fujifilm Film Simulations Online" />
+    <meta
+      property="og:description"
+      content="Classic Chrome, Classic Neg., Acros, Velvia and 10 more Fujifilm looks. Free, no sign-up - photos never leave your device."
+    />
+    <meta property="og:url" content="https://fujidits.majnioui.me/" />
+    <meta property="og:image" content="https://fujidits.majnioui.me/og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="FUJIDITS - Fujifilm Film Simulations Online" />
+    <meta
+      name="twitter:description"
+      content="Classic Chrome, Classic Neg., Acros, Velvia and 10 more Fujifilm looks. Free, no sign-up - photos never leave your device."
+    />
+    <meta name="twitter:image" content="https://fujidits.majnioui.me/og.jpg" />
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "FUJIDITS",
+      "url": "https://fujidits.majnioui.me/",
+      "applicationCategory": "MultimediaApplication",
+      "operatingSystem": "Any",
+      "browserRequirements": "Requires a modern browser with WebGL",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "description": "Free online photo editor that applies Fujifilm film simulations - Provia, Velvia, Astia, Classic Chrome, Reala Ace, Pro Neg. Hi, Pro Neg. Std, Classic Neg., Nostalgic Neg., Acros, Monochrome, Sepia, Eterna and Eterna Bleach Bypass - entirely in the browser.",
+      "featureList": "14 Fujifilm film simulations, in-camera recipe adjustments, shareable recipe links, split-view compare, crop, resize, JPEG and PNG export"
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is FUJIDITS free?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Yes. Every film simulation and tool is free, with no accounts, watermarks or usage tiers." }
+        },
+        {
+          "@type": "Question",
+          "name": "Are my photos uploaded to a server?",
+          "acceptedAnswer": { "@type": "Answer", "text": "No. All grading runs locally in your browser with WebGL. Your photos never leave your device." }
+        },
+        {
+          "@type": "Question",
+          "name": "Which Fujifilm film simulations are included?",
+          "acceptedAnswer": { "@type": "Answer", "text": "All fourteen: Provia, Velvia, Astia, Classic Chrome, Reala Ace, Pro Neg. Hi, Pro Neg. Std, Classic Neg., Nostalgic Neg., Acros, Monochrome, Sepia, Eterna and Eterna Bleach Bypass." }
+        },
+        {
+          "@type": "Question",
+          "name": "What is a film simulation recipe?",
+          "acceptedAnswer": { "@type": "Answer", "text": "A recipe is a film simulation plus in-camera style adjustments: grain, color, highlight and shadow tone, white balance shift and Color Chrome FX Blue. FUJIDITS encodes the recipe in the page URL, so copying the link shares the exact look." }
+        },
+        {
+          "@type": "Question",
+          "name": "Which files can I edit?",
+          "acceptedAnswer": { "@type": "Answer", "text": "JPEG, PNG, WebP, GIF and AVIF photos up to 4096 px on the long edge. Save as JPEG or PNG at the original size or resized." }
+        }
+      ]
+    }
+    </script>
   </head>
   <body>
     <div id="root"></div>

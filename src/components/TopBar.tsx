@@ -33,7 +33,7 @@ export function TopBar({
       <div className="topbar-actions">
         {photo && (
           <button type="button" className="btn" onClick={onNew}>
-            New frame
+            New photo
           </button>
         )}
         <button
